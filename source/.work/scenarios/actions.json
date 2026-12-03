@@ -1,0 +1,344 @@
+[
+  {
+    "name": "menu-open",
+    "viewports": [390, 768],
+    "reference": [
+      {
+        "type": "click",
+        "selector": ".h-header-burger"
+      }
+    ],
+    "candidate": [
+      {
+        "type": "click",
+        "selector": ".h-header-burger"
+      }
+    ],
+    "assertions": {
+      "reference": [
+        {
+          "type": "visible",
+          "selector": ".mnav.is-open"
+        },
+        {
+          "type": "visible",
+          "selector": ".mnav-close"
+        },
+        {
+          "type": "text",
+          "selector": ".mnav-main-btn",
+          "value": "Выбрать недвижимость"
+        }
+      ],
+      "candidate": [
+        {
+          "type": "visible",
+          "selector": ".mnav.is-open"
+        },
+        {
+          "type": "visible",
+          "selector": ".mnav-close"
+        },
+        {
+          "type": "text",
+          "selector": ".mnav-main-btn",
+          "value": "Выбрать недвижимость"
+        }
+      ]
+    }
+  },
+  {
+    "name": "menu-close",
+    "viewports": [390, 768],
+    "reference": [
+      {
+        "type": "click",
+        "selector": ".h-header-burger"
+      },
+      {
+        "type": "click",
+        "selector": ".mnav-close"
+      }
+    ],
+    "candidate": [
+      {
+        "type": "click",
+        "selector": ".h-header-burger"
+      },
+      {
+        "type": "click",
+        "selector": ".mnav-close"
+      }
+    ],
+    "assertions": {
+      "reference": [
+        {
+          "type": "hidden",
+          "selector": ".mnav"
+        },
+        {
+          "type": "visible",
+          "selector": ".h-header-burger"
+        }
+      ],
+      "candidate": [
+        {
+          "type": "hidden",
+          "selector": ".mnav"
+        },
+        {
+          "type": "visible",
+          "selector": ".h-header-burger"
+        }
+      ]
+    }
+  },
+  {
+    "name": "slide-2-next",
+    "viewports": [390, 768, 1440],
+    "reference": [
+      {
+        "type": "click",
+        "selector": ".slider-controls button[aria-label=\"Следующая акция\"]"
+      }
+    ],
+    "candidate": [
+      {
+        "type": "click",
+        "selector": ".slider-controls button[aria-label=\"Следующая акция\"]"
+      }
+    ],
+    "assertions": {
+      "reference": [
+        {
+          "type": "visible",
+          "selector": ".promo-slider.theme-graphite"
+        },
+        {
+          "type": "text",
+          "selector": ".slide-copy > p",
+          "value": "Понятная программа с комфортным платежом и сроком кредита до 30 лет."
+        },
+        {
+          "type": "text",
+          "selector": ".art-card strong",
+          "value": "от 2%"
+        }
+      ],
+      "candidate": [
+        {
+          "type": "visible",
+          "selector": ".promo-slider.theme-graphite"
+        },
+        {
+          "type": "text",
+          "selector": ".slide-copy > p",
+          "value": "Понятная программа с комфортным платежом и сроком кредита до 30 лет."
+        },
+        {
+          "type": "text",
+          "selector": ".art-card strong",
+          "value": "от 2%"
+        }
+      ]
+    }
+  },
+  {
+    "name": "slide-3-dot",
+    "viewports": [390, 768, 1440],
+    "reference": [
+      {
+        "type": "click",
+        "selector": ".slider-progress button[aria-label=\"Показать акцию 3\"]"
+      }
+    ],
+    "candidate": [
+      {
+        "type": "click",
+        "selector": ".slider-progress button[aria-label=\"Показать акцию 3\"]"
+      }
+    ],
+    "assertions": {
+      "reference": [
+        {
+          "type": "visible",
+          "selector": ".promo-slider.theme-warm"
+        },
+        {
+          "type": "text",
+          "selector": ".slide-copy > p",
+          "value": "Готовые жилые комплексы с привлекательными стартовыми ценами."
+        },
+        {
+          "type": "text",
+          "selector": ".art-card strong",
+          "value": "от 4,5 млн ₽"
+        }
+      ],
+      "candidate": [
+        {
+          "type": "visible",
+          "selector": ".promo-slider.theme-warm"
+        },
+        {
+          "type": "text",
+          "selector": ".slide-copy > p",
+          "value": "Готовые жилые комплексы с привлекательными стартовыми ценами."
+        },
+        {
+          "type": "text",
+          "selector": ".art-card strong",
+          "value": "от 4,5 млн ₽"
+        }
+      ]
+    }
+  },
+  {
+    "name": "slide-4-announcement",
+    "viewports": [390, 768, 1440],
+    "reference": [
+      {
+        "type": "click",
+        "selector": ".announcements .announcement:nth-child(4)"
+      }
+    ],
+    "candidate": [
+      {
+        "type": "click",
+        "selector": ".announcements .announcement:nth-child(4)"
+      }
+    ],
+    "assertions": {
+      "reference": [
+        {
+          "type": "visible",
+          "selector": ".promo-slider.theme-soft"
+        },
+        {
+          "type": "text",
+          "selector": ".slide-copy > p",
+          "value": "Выберите планировку в «Приозерном», «Династии» или INFINITY."
+        },
+        {
+          "type": "text",
+          "selector": ".art-card strong",
+          "value": "до 15%"
+        }
+      ],
+      "candidate": [
+        {
+          "type": "visible",
+          "selector": ".promo-slider.theme-soft"
+        },
+        {
+          "type": "text",
+          "selector": ".slide-copy > p",
+          "value": "Выберите планировку в «Приозерном», «Династии» или INFINITY."
+        },
+        {
+          "type": "text",
+          "selector": ".art-card strong",
+          "value": "до 15%"
+        }
+      ]
+    }
+  },
+  {
+    "name": "slide-5-prev",
+    "viewports": [390, 768, 1440],
+    "reference": [
+      {
+        "type": "click",
+        "selector": ".slider-controls button[aria-label=\"Предыдущая акция\"]"
+      }
+    ],
+    "candidate": [
+      {
+        "type": "click",
+        "selector": ".slider-controls button[aria-label=\"Предыдущая акция\"]"
+      }
+    ],
+    "assertions": {
+      "reference": [
+        {
+          "type": "visible",
+          "selector": ".promo-slider.theme-berry"
+        },
+        {
+          "type": "text",
+          "selector": ".slide-copy > p",
+          "value": "30 квартир по специальной цене при условии 100% оплаты."
+        },
+        {
+          "type": "text",
+          "selector": ".art-card strong",
+          "value": "дома № 713 и № 905"
+        }
+      ],
+      "candidate": [
+        {
+          "type": "visible",
+          "selector": ".promo-slider.theme-berry"
+        },
+        {
+          "type": "text",
+          "selector": ".slide-copy > p",
+          "value": "30 квартир по специальной цене при условии 100% оплаты."
+        },
+        {
+          "type": "text",
+          "selector": ".art-card strong",
+          "value": "дома № 713 и № 905"
+        }
+      ]
+    }
+  },
+  {
+    "name": "slide-cta-anchor",
+    "viewports": [390, 768, 1440],
+    "reference": [
+      {
+        "type": "click",
+        "selector": ".slider-controls button[aria-label=\"Следующая акция\"]"
+      },
+      {
+        "type": "click",
+        "selector": ".slide-button"
+      }
+    ],
+    "candidate": [
+      {
+        "type": "click",
+        "selector": ".slider-controls button[aria-label=\"Следующая акция\"]"
+      },
+      {
+        "type": "click",
+        "selector": ".slide-button"
+      }
+    ],
+    "assertions": {
+      "reference": [
+        {
+          "type": "visible",
+          "selector": "#family"
+        },
+        {
+          "type": "text",
+          "selector": "#family .card-number",
+          "value": "02"
+        }
+      ],
+      "candidate": [
+        {
+          "type": "visible",
+          "selector": "#family"
+        },
+        {
+          "type": "text",
+          "selector": "#family .card-number",
+          "value": "02"
+        }
+      ]
+    }
+  }
+]

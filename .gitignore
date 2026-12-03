@@ -24,7 +24,16 @@ logs/
 !/source/.work/
 /source/.work/*
 !/source/.work/manifest.json
+!/source/.work/.gitattributes
 !/source/.work/PAGE-QUEUE.md
+!/source/.work/.queue-md-active
+!/source/.work/.queue-md-head.json
+!/source/.work/queue-history/
+!/source/.work/queue-history/**
+!/source/.work/scenarios/
+!/source/.work/scenarios/**
+!/source/.work/staging/
+!/source/.work/staging/**
 .venv/
 __pycache__/
 *.py[cod]
