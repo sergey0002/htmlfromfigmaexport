@@ -1,0 +1,3 @@
+# Store small staging font/icon assets directly as Git blobs without LFS pointer indirection.
+staging/**/*.png -filter -diff -merge -text
+staging/**/*.woff2 -filter -diff -merge -text
