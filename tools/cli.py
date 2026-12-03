@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 from .core import analyze, check_site, fingerprint
 from .snapshot import take_snapshot
-from . import queue_md, delivery, migrate_queue, coverage, publication, audit_markdown, manual_evidence, runner_profiles, run_store, readiness, static_reference, locked_npm, locked_pnpm, pnpm_tree, templates, synthetic_runner
+from . import queue_md, delivery, migrate_queue, coverage, publication, audit_markdown, manual_evidence, runner_profiles, run_store, readiness, static_reference, locked_npm, locked_pnpm, pnpm_tree, templates, synthetic_runner, sync_vanilla, chromium_bootstrap
 from .facts import scan_facts
 from .browser import compare
 from .screen_audit import load_scenarios
@@ -62,7 +62,7 @@ def _report_location(args):
             if cursor!=path and not cursor.is_dir(): raise ValueError('Родитель отчёта не является каталогом')
     if root.exists() and not root.is_dir(): raise ValueError('Рабочая область не является каталогом')
     if path.exists(): raise ValueError('Отчёт уже существует; перезапись запрещена')
-    for name in ('output','site','root','audit','file','selection','manifest','plan','scenario','font_css','history','reference_record','run_record','manual_record','delivery_record','evidence'):
+    for name in ('output','site','root','audit','file','selection','manifest','plan','scenario','font_css','history','reference_record','run_record','manual_record','delivery_record','evidence','target','tarball'):
         value=getattr(args,name,None)
         if not value: continue
         other=Path(value).absolute()
@@ -112,7 +112,7 @@ def main(argv=None):
     bs = subs.add_parser('browser-audit-static-md', help='Диагностика статической копии; НЕ ОС-изоляция')
     bs.add_argument('--source',default='source'); bs.add_argument('--site',required=True); bs.add_argument('--reference-record',required=True); bs.add_argument('--reference-sha256',required=True); bs.add_argument('--acknowledge-browser-code',action='store_true'); bs.add_argument('--output')
     bmd = subs.add_parser('browser-audit-md', help='Диагностическая браузерная матрица Markdown-очереди')
-    bmd.add_argument('--source',default='source'); bmd.add_argument('--site',required=True); bmd.add_argument('--reference-url',required=True); bmd.add_argument('--output')
+    bmd.add_argument('--source',default='source'); bmd.add_argument('--site',required=True); bmd.add_argument('--reference-url',required=True); bmd.add_argument('--font-css'); bmd.add_argument('--output')
     ready = subs.add_parser('readiness', help='Свести обязательную матрицу и непроверенные заявления; не разрешает публикацию')
     ready.add_argument('--source',default='source'); ready.add_argument('--site',required=True)
     ready.add_argument('--run-record'); ready.add_argument('--run-sha256'); ready.add_argument('--manual-record'); ready.add_argument('--manual-sha256')
@@ -132,6 +132,7 @@ def main(argv=None):
     for name in ('template', 'validate', 'commit', 'inspect-legacy', 'migrate-dry-run', 'migrate-apply', 'migration-inspect', 'migration-recover', 'recover-commit'):
         p = md_sub.add_parser(name); p.add_argument('--source', default='source')
         p.add_argument('--report'); p.add_argument('--json', action='store_true')
+        p.add_argument('--exit-zero-on-incomplete', action='store_true', help='Вернуть код 0 при статусе INCOMPLETE для конвейеров с set -e')
         if name in ('template', 'migrate-dry-run'): p.add_argument('--output', required=True)
         elif name in ('validate', 'commit'): p.add_argument('--file', required=True)
         elif name == 'recover-commit':
@@ -166,6 +167,10 @@ def main(argv=None):
     old=restore_pub.add_mutually_exclusive_group(required=True); old.add_argument('--expected-target-sha256'); old.add_argument('--expect-target-absent',action='store_true')
     pub=subs.add_parser('publish', help='Временно отключён до реализации проверяемой поставки')
     pub.add_argument('--source',default='source'); pub.add_argument('--site',required=True); pub.add_argument('--replace-existing',action='store_true')
+    sv=subs.add_parser('sync-vanilla', help='Синхронизировать проверенный candidate в vanilla/ с резервной копией')
+    sv.add_argument('--source',default='source'); sv.add_argument('--site',required=True); sv.add_argument('--target',default='vanilla')
+    bc=subs.add_parser('bootstrap-chromium', help='Подготовить локальный Chromium (@sparticuz/chromium) с проверкой SHA-512')
+    bc.add_argument('--output',default='.cache/browser-runtime'); bc.add_argument('--allow-registry-network',action='store_true'); bc.add_argument('--tarball')
     c = subs.add_parser('check'); c.add_argument('--site', default='vanilla'); c.add_argument('--manifest')
     b = subs.add_parser('compare'); b.add_argument('--source',default='source'); b.add_argument('--reference', required=True); b.add_argument('--candidate', required=True)
     b.add_argument('--width', type=int, default=390); b.add_argument('--height', type=int, default=844)
@@ -181,7 +186,10 @@ def main(argv=None):
     d.add_argument('--output')
     batch = subs.add_parser('browser-audit-site', help='Пакетная проверка подтверждённых страниц')
     batch.add_argument('--source', default='source'); batch.add_argument('--site', default='vanilla'); batch.add_argument('--manifest'); batch.add_argument('--reference-url', required=True); batch.add_argument('--candidate-url'); batch.add_argument('--output')
-    for p in (a,snap,profiles,synth,manual,mi,pp,pc,pt,pi,np,ni,nx,sr,si,seal,ri,bmd,bs,ready,cov,tokens,mat,dsc,q,u,c,b,d,batch,rec,pub,plan,apply_pub,inspect_pub,restore_pub): p.add_argument('--report'); p.add_argument('--json', action='store_true')
+    for p in (a,snap,profiles,synth,manual,mi,pp,pc,pt,pi,np,ni,nx,sr,si,seal,ri,bmd,bs,ready,cov,tokens,mat,dsc,q,u,c,b,d,batch,rec,pub,sv,bc,plan,apply_pub,inspect_pub,restore_pub):
+        p.add_argument('--report')
+        p.add_argument('--json', action='store_true')
+        p.add_argument('--exit-zero-on-incomplete', action='store_true', help='Вернуть код 0 при статусе INCOMPLETE для конвейеров с set -e')
     args = parser.parse_args(argv)
     report_fd = None
     if args.report:
@@ -252,7 +260,11 @@ def main(argv=None):
         elif args.command == 'browser-audit-static-md':
             result=static_reference.audit(args.source,args.site,args.reference_record,args.reference_sha256,args.acknowledge_browser_code,args.output)
         elif args.command == 'browser-audit-md':
-            result = audit_markdown.audit(args.source,args.site,args.reference_url,args.output)
+            result = audit_markdown.audit(args.source,args.site,args.reference_url,args.output,args.font_css)
+        elif args.command == 'sync-vanilla':
+            result = sync_vanilla.sync_vanilla(args.source,args.site,args.target)
+        elif args.command == 'bootstrap-chromium':
+            result = chromium_bootstrap.bootstrap_chromium(args.output,args.allow_registry_network,args.tarball)
         elif args.command == 'readiness':
             result=readiness.evaluate(args.source,args.site,args.run_record,args.run_sha256,args.manual_record,args.manual_sha256)
         elif args.command == 'coverage':
@@ -548,8 +560,16 @@ def main(argv=None):
                 else: print(f"  {size}/{item['state']}: {item['status']} {item['difference_ratio']:.2%}, карта {item['heatmap']}")
         if result.get('pages_planned') is not None:
             for page in result['pages']: print(f"  {page['id']}: {page['result']['status']}")
+        if args.command == 'sync-vanilla' and result.get('target_snapshot'):
+            print(f"  Цель: {result['target']} ({result['operation']})  файлов: {result['files_synced']}  SHA256: {result['target_snapshot']}")
+            if result.get('backup'): print(f"  Резервная копия: {result['backup']}")
+        if args.command == 'bootstrap-chromium' and result.get('executable'):
+            print(f"  Chromium: {result['executable']} ({result['operation']})")
+            print(f"  LD_LIBRARY_PATH={result['library_path']}")
         if result.get('artifact_directory'): print(f"Артефакты: {result['artifact_directory']}")
         if result.get('next'): print(result['next'])
+    if getattr(args, 'exit_zero_on_incomplete', False) and result['status'] == 'INCOMPLETE':
+        return 0
     return {'INCOMPLETE':2,'BLOCKED':3,'FAIL':1,'PASS':0,'ERROR':4}[result['status']]
 
 

@@ -16,7 +16,7 @@ from .audit_runner import run
 from .browser import loopback_url
 from .coverage import diagnostic
 from .lifecycle import serve_site
-from .screen_audit import VIEWPORTS, load_scenarios
+from .screen_audit import VIEWPORTS, inline_font_css, load_scenarios
 from .snapshot import take_snapshot
 from .tool_identity import current as tool_identity
 
@@ -25,18 +25,31 @@ class AuditUncertain(OSError):
     """An audit artifact directory or some of its files may exist."""
 
 
-def audit(source, site, reference_url, output=None):
+def audit(source, site, reference_url, output=None, font_css=None):
     source=Path(source).absolute(); work=source/'.work'; site=Path(site).absolute()
     url=urlsplit(reference_url)
     if not loopback_url(reference_url) or url.path not in ('', '/') or url.query or url.fragment:
         raise ValueError('Нужен базовый локальный URL эталона с портом без пути и query')
+    font_path = None
+    font_override = None
+    font_files = []
+    if font_css is not None:
+        raw_font = Path(font_css).absolute()
+        if raw_font.is_symlink() or any(p.is_symlink() for p in raw_font.parents) or not raw_font.is_file():
+            raise ValueError('CSS шрифта должен быть обычным локальным файлом без симлинков')
+        font_path = raw_font.resolve()
+        _, font_files = inline_font_css(font_path)
+        font_override = {
+            'css_sha256': hashlib.sha256(font_path.read_bytes()).hexdigest(),
+            'files_sha256': [item['sha256'] for item in font_files],
+        }
     started=datetime.now(timezone.utc).isoformat()
     toolchain,toolchain_hash=tool_identity()
     config={'schema':'browser-matrix-config-v1','reference_url':reference_url,
             'reference_profile':'external-unverified','candidate_profile':'managed-static-unverified',
             'viewport_sizes':[list(size) for size in VIEWPORTS], 'pixel_threshold':0.001,
             'channel_tolerance':12, 'locale':'ru-RU','device_scale_factor':1,
-            'reduced_motion':'reduce','service_workers':'block','font_override':None}
+            'reduced_motion':'reduce','service_workers':'block','font_override':font_override}
     config_hash=hashlib.sha256(json.dumps(config,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf8')).hexdigest()
     baseline=diagnostic(source,site)
     queue=md._safe_read(md._path(work,work/'PAGE-QUEUE.md'))
@@ -81,7 +94,7 @@ def audit(source, site, reference_url, output=None):
                 routes=[page['reference_route']]+[a['reference_route'] for a in parsed['aliases'] if a['page_id']==page['id']]
                 for index,route in enumerate(routes):
                     folder=out/(page['id']+'-'+str(index))
-                    result=run(source,site,folder,selected if index==0 else [],'/',0.001,None,False,
+                    result=run(source,site,folder,selected if index==0 else [],'/',0.001,font_path,False,
                                reference_url,candidate,12,route,'/'+page['output'],work)
                     if (not isinstance(result,dict) or result.get('status') not in ('INCOMPLETE','FAIL','BLOCKED') or
                             any(not isinstance(result.get(k,[]),list) or any(not isinstance(x,str) for x in result.get(k,[])) for k in ('issues','warnings')) or
@@ -110,6 +123,7 @@ def audit(source, site, reference_url, output=None):
                 or take_snapshot(site,'delivery')['digest']!=baseline['delivery_snapshot']
                 or now['requirements_hash']!=baseline['requirements_hash'] or now['source_snapshot_current']!=baseline['source_snapshot']
                 or any(md._scenario_hash(work,path)!=digest for path,digest in scenario_hashes.items())
+                or (font_path is not None and (hashlib.sha256(font_path.read_bytes()).hexdigest()!=font_override['css_sha256'] or [x['sha256'] for x in inline_font_css(font_path)[1]]!=font_override['files_sha256']))
                 or tool_identity()[1]!=toolchain_hash):
             raise ValueError('Источник, очередь, сценарии или candidate изменились во время аудита; отчёты не являются evidence')
         executed=sum(e['execution']=='executed' for e in matrix)
