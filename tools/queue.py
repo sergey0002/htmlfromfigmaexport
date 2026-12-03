@@ -176,11 +176,13 @@ class StaticPHPReferences(HTMLParser):
     """Conservative literal-URL check; not a JavaScript or server analysis."""
     def __init__(self): super().__init__(convert_charrefs=True); self.refs=[]
     def handle_starttag(self,tag,attrs):
+        t=tag.lower()
         for name,value in attrs:
-            if value and name in ('href','xlink:href','src','action','formaction','poster','data'):
-                self.refs.append(value)
-            elif value and name=='srcset':
-                self.refs.extend(item.strip().split()[0] for item in value.split(',') if item.strip())
+            n=name.lower()
+            if value and n in ('href','xlink:href','src','action','formaction','poster','data'):
+                self.refs.append((t,n,value))
+            elif value and n=='srcset':
+                self.refs.extend((t,n,item.strip().split()[0]) for item in value.split(',') if item.strip())
     handle_startendtag=handle_starttag
 
 
@@ -189,6 +191,13 @@ def _looks_like_php_url(ref):
     # and semicolon path parameters as well as the usual direct extension.
     path=unquote(urlsplit(ref).path)
     return any(re.search(r'\.(?:php[0-9]?|phtml|phar)$',part.split(';',1)[0],re.I) for part in path.split('/'))
+
+
+def _is_external_http_link(tag, attr, ref):
+    if tag != 'a' or attr != 'href':
+        return False
+    parsed = urlsplit(ref.strip())
+    return parsed.scheme.lower() in ('http', 'https') and bool(parsed.hostname)
 
 
 def check_manifest(site, data, template_policy=None, *, snapshot_access=None):
@@ -212,8 +221,12 @@ def check_manifest(site, data, template_policy=None, *, snapshot_access=None):
             if parser.marks != ['HEADER:START','HEADER:END','FOOTER:START','FOOTER:END']: issues.append(f"{p['output']}: некорректные маркеры header/footer")
             if '<?' in text: issues.append(f"{p['output']}: HTML содержит PHP-подобный открывающий тег или processing instruction")
             php_refs=StaticPHPReferences(); php_refs.feed(text); php_refs.close()
-            for ref in php_refs.refs:
-                if _looks_like_php_url(ref): issues.append(f"{p['output']}: ссылка на PHP в статическом HTML: {ref}")
+            for tag, attr, ref in php_refs.refs:
+                if _looks_like_php_url(ref):
+                    if _is_external_http_link(tag, attr, ref):
+                        warnings.append(f"{p['output']}: внешняя ссылка на PHP: {ref}")
+                    else:
+                        issues.append(f"{p['output']}: ссылка на PHP в статическом HTML: {ref}")
             doc=Page(); doc.feed(text)
             for tag, attr, ref in doc.refs:
                 if tag != 'a' or attr != 'href': continue

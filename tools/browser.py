@@ -52,7 +52,9 @@ def compare(reference: str, candidate: str, width: int, height: int, output, thr
             try:
                 for name, url in [('reference', reference), ('candidate', candidate)]:
                     ctx = browser.new_context(viewport={'width': width, 'height': height}, device_scale_factor=1, locale='ru-RU', reduced_motion='reduce', service_workers='block')
-                    ctx.route_web_socket('**/*', lambda ws: ws.close())
+                    # Keep intercepted WebSockets idle in-browser instead of closing immediately,
+                    # preventing dev-server HMR clients (e.g. Vite) from entering tight reconnect loops.
+                    ctx.route_web_socket('**/*', lambda ws: ws.on_message(lambda _: None))
                     allowed = (urlsplit(url).scheme, urlsplit(url).hostname, urlsplit(url).port)
                     def route_handler(route):
                         u = urlsplit(route.request.url)

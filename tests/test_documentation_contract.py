@@ -22,7 +22,9 @@ class DocumentationContractTests(unittest.TestCase):
     def test_documented_commands_and_safety_flags_exist(self):
         commands={'runner-profiles':[], 'runner-synthetic':['--allow-fixture-registry-network','--timeout'], 'discover':['--source','--include-source-text'],
                   'coverage':['--site'], 'template-tokens':['--site','--page','--block','--offset','--limit'], 'materialize':['--selection','--output','--permission-profile','--acknowledge-world-readable'],
-                  'browser-audit-md':['--reference-url','--site'],
+                  'browser-audit-md':['--reference-url','--site','--font-css','--exit-zero-on-incomplete'],
+                  'sync-vanilla':['--source','--site','--target','--exit-zero-on-incomplete'],
+                  'bootstrap-chromium':['--output','--allow-registry-network','--tarball','--exit-zero-on-incomplete'],
                   'publish-plan':['--delivery-record','--target','--report'],
                   'publish-apply':['--plan','--sha256','--acknowledge-offline-writers'],
                   'publication-inspect':['--id'],

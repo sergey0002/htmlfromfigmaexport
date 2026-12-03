@@ -154,10 +154,12 @@ def _tar_name(name, root, expected_name):
     parts=name.rstrip('/').split('/')
     if not parts or len(parts)>128 or any(x in ('','.','..','node_modules') for x in parts):
         raise ValueError('Недопустимый путь tarball')
-    # Most npm tarballs use package/; DefinitelyTyped also publishes a root
-    # named after the unscoped package. Never accept an arbitrary prefix.
+    # Most npm tarballs use package/, while DefinitelyTyped and custom publishers
+    # may use other single top-level directory names (e.g. "node v22.19").
+    # Require one consistent non-hidden top-level directory; package.json name
+    # and version are still verified against the lockfile after extraction.
     if root is None:
-        if parts[0] not in ('package',expected_name.rsplit('/',1)[-1]): raise ValueError('Неизвестный корень tarball')
+        if parts[0].startswith('.'): raise ValueError('Неизвестный корень tarball')
         root=parts[0]
     if parts[0]!=root: raise ValueError('Несколько корней tarball запрещены')
     return root, '/'.join(parts[1:]) or None

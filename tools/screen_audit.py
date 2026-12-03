@@ -242,7 +242,9 @@ def audit_urls(reference, candidate, output: Path, scenarios=None, route='/', th
                                 url = base.rstrip('/') + (reference_route if name == 'reference' else candidate_route)
                                 origin = urlsplit(base); allowed = (origin.scheme, origin.hostname, origin.port)
                                 context = browser.new_context(viewport={'width': width, 'height': height}, device_scale_factor=1, locale='ru-RU', reduced_motion='reduce', service_workers='block')
-                                context.route_web_socket('**/*', lambda ws: ws.close())
+                                # Keep intercepted WebSockets idle in-browser without connecting to any server,
+                                # avoiding Vite HMR reconnect storms that would spin the event loop at 100% CPU.
+                                context.route_web_socket('**/*', lambda ws: ws.on_message(lambda _: None))
                                 contexts.append(context)
                                 def make_handler(origin, side):
                                     def handler(r):

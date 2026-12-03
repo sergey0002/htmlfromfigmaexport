@@ -149,5 +149,8 @@
 # Direct Git blobs for standalone vanilla/ static layout assets (no LFS pointer indirection)
 # ---------------------------------------------------------------------------
 vanilla/**/*.png     -filter -diff -merge -text
+vanilla/**/*.webp    -filter -diff -merge -text
+vanilla/**/*.ico     -filter -diff -merge -text
+vanilla/**/*.woff    -filter -diff -merge -text
 vanilla/**/*.woff2   -filter -diff -merge -text
 
